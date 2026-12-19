@@ -54,12 +54,20 @@ export function MapPage() {
   const [view, setView] = useState<MapViewState>(DEFAULT_VIEW);
   const { reports } = useWasteReports();
   // A report opened from the Report page arrives as ?report=…: show it selected and centred.
-  const [linkedReport] = useState(() => reports.find((report) => report.reportId === searchParams.get("report")) ?? null);
+  // The report list loads from the server, so the linked report may arrive after the first render.
+  const linkedReportId = searchParams.get("report");
+  const linkedReport = reports.find((report) => report.reportId === linkedReportId) ?? null;
+  const [appliedLinkId, setAppliedLinkId] = useState<string | null>(null);
   const [showReports, setShowReports] = useState(true);
-  const [flyTarget, setFlyTarget] = useState<FlyTarget | null>(() =>
-    linkedReport ? { key: 0, center: linkedReport.location.coordinates } : null,
-  );
-  const [selectedId, setSelectedId] = useState<string | null>(() => (linkedReport ? reportMarkerId(linkedReport.reportId) : null));
+  const [flyTarget, setFlyTarget] = useState<FlyTarget | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // Applies the link once, when its report first appears (React's pattern for adjusting state to a changed prop).
+  if (linkedReport && linkedReport.reportId !== appliedLinkId) {
+    setAppliedLinkId(linkedReport.reportId);
+    setSelectedId(reportMarkerId(linkedReport.reportId));
+    if (linkedReport.location) setFlyTarget({ key: 0, center: linkedReport.location.coordinates });
+  }
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [isSidebarOpen, setIsSidebarOpen] = useState(isWideScreen);
   const [isMapUnavailable, setIsMapUnavailable] = useState(false);
@@ -195,7 +203,7 @@ export function MapPage() {
 
   function selectReport(report: WasteReport) {
     setSelectedId(reportMarkerId(report.reportId));
-    setFlyTarget({ key: Date.now(), center: report.location.coordinates });
+    if (report.location) setFlyTarget({ key: Date.now(), center: report.location.coordinates });
     if (!isWideScreen()) setIsSidebarOpen(false);
   }
 

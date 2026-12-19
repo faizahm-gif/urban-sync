@@ -16,9 +16,18 @@ vi.mock("maplibre-gl", () => ({
 const CHARMINAR: GeolocationCoordinates = { latitude: 17.3616, longitude: 78.4747, accuracy: 12 } as GeolocationCoordinates;
 const ADDRESS = "Charminar, Ghansi Bazaar, Hyderabad, Telangana, India";
 
+/** A fake backend that keeps posted reports, so the list and the map read back what the form saved. */
 function stubNetwork() {
-  const fetchMock = vi.fn(async (url: string) => {
+  const saved: unknown[] = [];
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     if (url.includes("/reverse?")) return Response.json({ display_name: ADDRESS });
+    if (url.endsWith("/incidents") && init?.method === "POST") {
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+      const view = { ...body, incidentId: "incident-1", reportId: "WR-3F9A2C", status: "submitted", createdAt: "2026-12-20T10:00:00.000Z" };
+      saved.unshift(view);
+      return Response.json(view, { status: 201 });
+    }
+    if (url.endsWith("/incidents")) return Response.json(saved);
     return Response.json({ message: "Unavailable" }, { status: 503 });
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -93,7 +102,8 @@ describe("community waste reporting", () => {
     expect(screen.queryByAltText("Preview of road.png")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Submit report" }));
-    const confirmation = screen.getByRole("status");
+    // The report is saved on the server first, so the confirmation appears once the request succeeds.
+    const confirmation = (await screen.findByText("✓ Report submitted")).closest("section")!;
     expect(confirmation).toHaveTextContent(/WR-[0-9A-F]{6}/);
     expect(confirmation).toHaveTextContent("Pending");
 
@@ -102,7 +112,7 @@ describe("community waste reporting", () => {
     expect(details).toHaveTextContent("Broken bricks dumped across the footpath");
     expect(details).toHaveTextContent(ADDRESS);
     expect(details).toHaveTextContent("Pending");
-    expect(within(details).getByRole("img")).toHaveAttribute("src", "blob:photo-1");
+    expect(details).toHaveTextContent("Photos attached: pile.jpg");
 
     const layerSwitch = screen.getByRole("checkbox", { name: /Community waste reports/ });
     expect(layerSwitch).toBeChecked();

@@ -1,9 +1,6 @@
 import { MAP_PATH } from "../../app/navigation";
 
-/**
- * Community waste reports, kept in browser memory for the frontend demonstration.
- * They are lost on reload; nothing is sent to a server.
- */
+/** Community waste reports. The backend stores them in PostgreSQL (POST and GET /api/incidents). */
 
 export const wasteReportCategories = [
   { id: "construction", label: "Construction waste" },
@@ -21,13 +18,28 @@ export type WasteReportCategory = (typeof wasteReportCategories)[number]["id"];
 export const wasteReportCategoryLabel = (id: WasteReportCategory) =>
   wasteReportCategories.find((category) => category.id === id)?.label ?? id;
 
-export type WasteReportStatus = "pending" | "underReview" | "resolved" | "rejected";
+/** The backend's IncidentStatus values (AGENTS.md section 6). */
+export type WasteReportStatus =
+  | "submitted"
+  | "triaged"
+  | "underReview"
+  | "assigned"
+  | "actionInProgress"
+  | "resolved"
+  | "rejected"
+  | "duplicate"
+  | "closed";
 
 export const wasteReportStatusLabels: Record<WasteReportStatus, string> = {
-  pending: "Pending",
+  submitted: "Pending",
+  triaged: "Triaged",
   underReview: "Under review",
+  assigned: "Assigned",
+  actionInProgress: "Action in progress",
   resolved: "Resolved",
   rejected: "Rejected",
+  duplicate: "Duplicate",
+  closed: "Closed",
 };
 
 /** Where the report is, and how the reporter chose it. */
@@ -39,15 +51,18 @@ export type ReportLocation = {
   accuracyMetres: number | null;
 };
 
+/** A photo chosen in the form: a local preview only, nothing is uploaded yet. */
 export type ReportPhoto = { name: string; url: string };
 
+/** A saved report. Photos come back as names only, because the photo bytes are not stored yet. */
 export type WasteReport = {
+  incidentId: string;
   reportId: string;
   category: WasteReportCategory;
   description: string;
-  location: ReportLocation;
+  location: ReportLocation | null;
   address: string | null;
-  photos: ReportPhoto[];
+  photos: { name: string }[];
   status: WasteReportStatus;
   createdAt: string;
 };
@@ -78,11 +93,6 @@ export function photoProblem(file: File): string | null {
   if (!ACCEPTED_PHOTO_TYPES.includes(file.type)) return `${file.name} isn't a JPG or PNG image.`;
   if (file.size > MAX_PHOTO_BYTES) return `${file.name} is larger than 10 MB.`;
   return null;
-}
-
-/** A short temporary id such as "WR-3F9K2A", unique enough for one browser session. */
-export function createReportId(): string {
-  return `WR-${crypto.randomUUID().replaceAll("-", "").slice(0, 6).toUpperCase()}`;
 }
 
 /** "17.43750, 78.44830": latitude first, as people read coordinates. */

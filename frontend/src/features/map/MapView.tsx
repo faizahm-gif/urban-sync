@@ -166,7 +166,9 @@ function toGeoJson(
       properties: { id: stationMarkerId(station.stationId), icon: stationIcon(station), name: station.name, priority: 1 },
     });
   }
+  // Reports saved without a location (voice reports, later) have nothing to pin.
   for (const report of reports) {
+    if (!report.location) continue;
     features.push({
       type: "Feature",
       geometry: { type: "Point", coordinates: report.location.coordinates },
