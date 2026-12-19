@@ -1,0 +1,22 @@
+# Local database for Urban Sync: PostgreSQL 16 with the PostGIS extension (AGENTS.md section 3).
+# Start it with: docker compose up -d db
+# Then apply the schema with: cd backend && npm run db:migrate
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: urban
+      POSTGRES_PASSWORD: urban_dev_password
+      POSTGRES_DB: urban_sync
+    ports:
+      - "5432:5432"
+    volumes:
+      - urban-sync-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U urban -d urban_sync"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  urban-sync-db:

@@ -84,7 +84,7 @@ Urban Sync is a web platform for Hyderabad that reduces dust and pollution throu
 | 2D map and heatmap | MapLibre GL JS with OpenStreetMap data |
 | 3D twin | React Three Fiber and drei, inside the React app |
 | Backend | Node.js 22, Express, TypeScript |
-| Database | MongoDB 7 with Mongoose, run as a single-node replica set so transactions work |
+| Database | PostgreSQL 16 with PostGIS, using `pg`. Migrations are SQL files in `backend/src/db/migrations/`, applied by `npm run db:migrate`. Local instance: `docker compose up -d db`. Account data still lives in MongoDB until it moves (section 16). |
 | Validation and API docs | Zod schemas in `shared/`, OpenAPI generated from them |
 | Auth | Email and password, argon2 hashing, JWT in an httpOnly cookie, `express-rate-limit` |
 | File storage | S3-compatible storage (MinIO locally), signed URLs |
@@ -152,7 +152,7 @@ Use these exact names. To add or rename one, change it here in the same pull req
 
 | Meaning | Name |
 |---|---|
-| Record ids (MongoDB ObjectId as a string) | `userId`, `incidentId`, `mediaId`, `classificationId`, `facilityId`, `batchId`, `matchId`, `taskId`, `stationId`, `readingId`, `equipmentId`, `interventionId`, `inspectionId`, `conversationId` |
+| Record ids (UUID strings, PostgreSQL primary keys; `reportId` is the short code a reporter quotes, such as `WR-3F9A2C`) | `userId`, `incidentId`, `mediaId`, `classificationId`, `facilityId`, `batchId`, `matchId`, `taskId`, `stationId`, `readingId`, `equipmentId`, `interventionId`, `inspectionId`, `conversationId` |
 | Position (WGS84) | `location` (GeoJSON Point, `coordinates: [longitude, latitude]`, longitude first), `accuracyMetres`, `locationSource` |
 | Times (UTC, ISO 8601) | `createdAt`, `updatedAt`, `observedAt`, `receivedAt`, `reviewedAt` |
 | People | `reporterId`, `assigneeId`, `reviewerId`, `ownerId`, `changedById` |
@@ -451,8 +451,8 @@ Put names against the three columns here:
 
 ## 16. Check before relying on these
 
-- MongoDB transactions need a replica set. The Compose file starts `mongod --replSet rs0` and initiates it; a plain standalone `mongod` will fail every status change.
-- GeoJSON puts longitude first. Swapping it puts Hyderabad in the Indian Ocean. Use a `2dsphere` index for nearby queries.
+- PostgreSQL stores each location as `geography(Point, 4326)` with a GiST index. Insert it with `ST_MakePoint(longitude, latitude)`: swapping the two puts Hyderabad in the Indian Ocean. The API also rejects points outside India, which catches the swap.
+- Account data (`backend/src/account/`, `server.ts`) still uses Mongoose and `MONGODB_URI`. Moving it to PostgreSQL is a separate decision; until then both databases run locally.
 - Ultralytics is AGPL-3.0. Record it in `model/MODELS.md` and keep the project's source open.
 - The detector's classes are brick, concrete, plastic bottle, reinforcement and timber. It does not detect e-waste or mixed debris; those come only from the reviewer until another model covers them.
 - Gnani: confirm the account includes speech APIs and Agent Builder, and a phone number for test calls.

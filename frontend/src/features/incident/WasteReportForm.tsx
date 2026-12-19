@@ -15,6 +15,7 @@ import {
   type WasteReportErrors,
 } from "./waste-report";
 
+
 const fieldClasses =
   "rounded-xl border border-molten-400/40 bg-molten-950/80 px-4 py-2.5 text-ink placeholder:text-ink-muted/50 focus:border-molten-300 focus:shadow-glow focus:outline-none";
 
@@ -34,6 +35,7 @@ export function WasteReportForm({ onSubmitted, onCancel }: WasteReportFormProps)
   const [photos, setPhotos] = useState<ReportPhoto[]>([]);
   const [errors, setErrors] = useState<WasteReportErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const addressQuery = useQuery({
     queryKey: ["reverse-geocode", location?.coordinates.map((value) => value.toFixed(5))],
@@ -44,16 +46,23 @@ export function WasteReportForm({ onSubmitted, onCancel }: WasteReportFormProps)
   });
   const address = !location ? null : addressQuery.isPending ? undefined : (addressQuery.data ?? null);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSubmitting) return;
     const nextErrors = validateWasteReport({ category, description, location });
     setErrors(nextErrors);
     if (!category || !location || Object.keys(nextErrors).length > 0) return;
 
-    // Blocks a second click before the page swaps the form for the confirmation.
+    // Blocks a second click while the server saves the report.
     setIsSubmitting(true);
-    onSubmitted(addReport({ category, description: description.trim(), location, address: address ?? null, photos }));
+    setSubmitError(null);
+    try {
+      const saved = await addReport({ category, description: description.trim(), location, address: address ?? null, photos });
+      onSubmitted(saved);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "The report couldn't be saved. Try again.");
+      setIsSubmitting(false);
+    }
   }
 
   function cancel() {
@@ -136,6 +145,11 @@ export function WasteReportForm({ onSubmitted, onCancel }: WasteReportFormProps)
           Cancel
         </Button>
       </div>
+      {submitError && (
+        <p role="alert" className="text-sm text-danger">
+          {submitError}
+        </p>
+      )}
     </form>
   );
 }

@@ -6,7 +6,12 @@ export function ReportDetails({ report, onClose }: { report: WasteReport; onClos
   const facts: [string, string][] = [
     ["Status", `◷ ${wasteReportStatusLabels[report.status]}`],
     ["Address", report.address ?? "No address found"],
-    ["Coordinates", `${formatCoordinates(report.location.coordinates)} (${report.location.source === "deviceGps" ? "device location" : "placed on map"})`],
+    [
+      "Coordinates",
+      report.location
+        ? `${formatCoordinates(report.location.coordinates)} (${report.location.source === "deviceGps" ? "device location" : "placed on map"})`
+        : "No location",
+    ],
     ["Submitted", formatTime(report.createdAt)],
   ];
 
@@ -37,13 +42,9 @@ export function ReportDetails({ report, onClose }: { report: WasteReport; onClos
       <p className="mt-3 text-sm whitespace-pre-line text-ink">{report.description}</p>
 
       {report.photos.length > 0 && (
-        <ul className="mt-3 grid grid-cols-2 gap-2">
-          {report.photos.map((photo) => (
-            <li key={photo.url}>
-              <img src={photo.url} alt={`Photo of the reported waste: ${photo.name}`} className="aspect-video w-full rounded-lg object-cover" />
-            </li>
-          ))}
-        </ul>
+        <p className="mt-3 text-xs text-ink-muted">
+          Photos attached: {report.photos.map((photo) => photo.name).join(", ")} (photos are not stored yet)
+        </p>
       )}
 
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">

@@ -10,7 +10,7 @@ type View = { kind: "card" } | { kind: "form" } | { kind: "submitted"; report: W
 /** Report tab: an invitation card, the reporting form, and a confirmation once a report is saved. */
 export function ReportPage() {
   const [view, setView] = useState<View>({ kind: "card" });
-  const { reports } = useWasteReports();
+  const { reports, isLoading, loadError } = useWasteReports();
   const focusRef = useRef<HTMLDivElement>(null);
 
   // Move focus to whatever replaced the button the reporter just used.
@@ -64,13 +64,24 @@ export function ReportPage() {
       </div>
 
       <p role="note" className="rounded-xl border border-molten-400/40 bg-molten-900/50 px-4 py-2 text-sm text-ink-muted">
-        Demo: reports are kept in this browser tab only and are cleared when you reload. Photos are not uploaded.
+        Reports are saved to the Urban Sync database. Photos are not uploaded yet, so only their names are kept.
       </p>
+
+      {loadError && (
+        <p role="alert" className="text-sm text-danger">
+          {loadError}
+        </p>
+      )}
+      {isLoading && (
+        <p role="status" className="text-sm text-ink-muted">
+          Loading reports…
+        </p>
+      )}
 
       {reports.length > 0 && (
         <section aria-labelledby="my-reports-title">
           <h2 id="my-reports-title" className="text-xl font-bold text-molten-300">
-            Your reports this session
+            Recent reports
           </h2>
           <ul className="mt-4 flex flex-col gap-3">
             {reports.map((report) => (
@@ -79,7 +90,9 @@ export function ReportPage() {
                   <p className="font-medium text-ink">
                     {report.reportId} · {wasteReportCategoryLabel(report.category)}
                   </p>
-                  <p className="truncate text-xs text-ink-muted">{report.address ?? formatCoordinates(report.location.coordinates)}</p>
+                  <p className="truncate text-xs text-ink-muted">
+                    {report.address ?? (report.location ? formatCoordinates(report.location.coordinates) : "No location")}
+                  </p>
                 </div>
                 <span className="text-xs font-semibold text-ink-muted">◷ {wasteReportStatusLabels[report.status]}</span>
                 <Link to={reportOnMapPath(report.reportId)} className="text-sm font-semibold text-molten-300 underline hover:text-molten-400">
