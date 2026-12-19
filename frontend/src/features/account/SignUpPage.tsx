@@ -4,19 +4,18 @@ import { Link } from "react-router";
 import { authLinkClasses } from "./AuthField";
 import { LoginBrandPanel } from "./LoginBrandPanel";
 import { createAccount, requestVerificationCode, signUpErrorMessage, verifyCode, type CreatedAccount } from "./signup-api";
-import { accountTypeOption, emptyDetails, type AccountType, type SignUpDetails, type SignUpRole } from "./signup-rules";
-import { AccountTypeStep, DetailsStep, DoneStep, ReviewStep, VerifyStep } from "./SignUpSteps";
+import { emptyDetails, type SignUpDetails } from "./signup-rules";
+import { DetailsStep, DoneStep, ReviewStep, VerifyStep } from "./SignUpSteps";
 
-type Step = "accountType" | "details" | "verify" | "review" | "done";
+type Step = "details" | "verify" | "review" | "done";
 
 const progressSteps: { step: Step; label: string }[] = [
-  { step: "accountType", label: "Account type" },
   { step: "details", label: "Your details" },
   { step: "verify", label: "Verify email" },
   { step: "review", label: "Review" },
 ];
 
-/** Create-account page: the sign-in layout with a four-step form in place of the sign-in form. */
+/** Create-account page: the sign-in layout with a three-step form in place of the sign-in form. */
 export function SignUpPage() {
   return (
     <div className="grid min-h-screen bg-molten-950 font-sans lg:grid-cols-2">
@@ -37,9 +36,7 @@ export function SignUpPage() {
 }
 
 function SignUpWizard() {
-  const [step, setStep] = useState<Step>("accountType");
-  const [accountType, setAccountType] = useState<AccountType>("civilian");
-  const [role, setRole] = useState<SignUpRole>("resident");
+  const [step, setStep] = useState<Step>("details");
   const [details, setDetails] = useState<SignUpDetails>(emptyDetails);
   const [createdAccount, setCreatedAccount] = useState<CreatedAccount | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -58,38 +55,20 @@ function SignUpWizard() {
     headingRef.current?.focus();
   }, [step]);
 
-  function chooseAccountType(next: AccountType) {
-    setAccountType(next);
-    setRole(accountTypeOption(next).roles[0].role);
-  }
-
   return (
     <div>
       {step !== "done" && <Progress current={step} />}
 
-      {step === "accountType" && (
-        <AccountTypeStep
-          headingRef={headingRef}
-          accountType={accountType}
-          role={role}
-          onAccountTypeChange={chooseAccountType}
-          onRoleChange={setRole}
-          onContinue={() => setStep("details")}
-        />
-      )}
-
       {step === "details" && (
         <DetailsStep
           headingRef={headingRef}
-          accountType={accountType}
           details={details}
           onChange={setDetails}
           isSending={sendCode.isPending}
           sendError={sendCode.isError ? signUpErrorMessage(sendCode.error) : null}
-          onBack={() => setStep("accountType")}
           onContinue={() => {
             checkCode.reset();
-            sendCode.mutate(details.email.trim(), { onSuccess: () => setStep("verify") });
+            sendCode.mutate(details, { onSuccess: () => setStep("verify") });
           }}
         />
       )}
@@ -104,7 +83,7 @@ function SignUpWizard() {
           isResending={sendCode.isPending}
           onResend={() => {
             checkCode.reset();
-            sendCode.mutate(details.email.trim());
+            sendCode.mutate(details);
           }}
           onChangeEmail={() => setStep("details")}
           onVerify={(code) => checkCode.mutate(code, { onSuccess: () => setStep("review") })}
@@ -114,13 +93,11 @@ function SignUpWizard() {
       {step === "review" && (
         <ReviewStep
           headingRef={headingRef}
-          accountType={accountType}
-          role={role}
           details={details}
           isCreating={create.isPending}
           createError={create.isError ? signUpErrorMessage(create.error) : null}
           onEdit={() => setStep("details")}
-          onCreate={() => create.mutate({ accountType, role, details }, { onSuccess: () => setStep("done") })}
+          onCreate={() => create.mutate(details, { onSuccess: () => setStep("done") })}
         />
       )}
 
@@ -139,7 +116,7 @@ function Progress({ current }: { current: Step }) {
       <p className="text-xs font-semibold tracking-[0.18em] text-ink-muted uppercase">
         Step {currentIndex + 1} of {progressSteps.length}
       </p>
-      <ol className="mt-3 grid grid-cols-4 gap-2">
+      <ol className="mt-3 grid grid-cols-3 gap-2">
         {progressSteps.map((item, index) => {
           const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "upcoming";
           return (

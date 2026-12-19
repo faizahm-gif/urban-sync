@@ -12,6 +12,12 @@ async function fillDetails(user: User, email: string) {
   await user.type(screen.getByLabelText("Confirm password"), "Dustfree2026");
 }
 
+const signUpRoutes = {
+  "POST /api/auth/signup/code": { status: 201, body: { expiresAt: "2026-12-20T10:10:00Z", demoCode: "482913" } },
+  "POST /api/auth/signup/verify": { status: 204 },
+  "POST /api/auth/signup": { status: 201, body: { email: "asha@example.com", role: "resident", status: "active" } },
+};
+
 async function readDemoCode(): Promise<string> {
   const note = await screen.findByText(/Demo mode:/);
   const code = note.parentElement?.textContent?.match(/\d{6}/)?.[0];
@@ -30,26 +36,18 @@ describe("create account", () => {
   it("shows what is wrong before sending a code", async () => {
     fakeBackend({});
     const { user } = renderApp("/signup");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(screen.getByRole("button", { name: "Send verification code" }));
     expect(screen.getByText("Enter your full name.")).toBeInTheDocument();
     expect(screen.getByText("Enter a 10-digit Indian mobile number.")).toBeInTheDocument();
     expect(screen.getByLabelText("Full name")).toHaveFocus();
   });
 
-  it("asks GHMC staff for a role and an employee ID", async () => {
-    fakeBackend({});
-    const { user } = renderApp("/signup");
-    await user.click(screen.getByRole("radio", { name: /GHMC employee/ }));
-    await user.click(screen.getByRole("radio", { name: /Field operator/ }));
-    await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByLabelText("GHMC employee ID")).toBeInTheDocument();
-  });
-
   it("rejects a wrong code", async () => {
-    fakeBackend({});
+    fakeBackend({
+      ...signUpRoutes,
+      "POST /api/auth/signup/verify": { status: 400, body: { message: "That code isn't right. Check it and try again." } },
+    });
     const { user } = renderApp("/signup");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
     await fillDetails(user, "wrong-code@example.com");
     await user.click(screen.getByRole("button", { name: "Send verification code" }));
     const code = await readDemoCode();
@@ -59,9 +57,8 @@ describe("create account", () => {
   });
 
   it("verifies the email and creates a resident account", async () => {
-    fakeBackend({});
+    const fetchMock = fakeBackend(signUpRoutes);
     const { user } = renderApp("/signup");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
     await fillDetails(user, "asha@example.com");
     await user.click(screen.getByRole("button", { name: "Send verification code" }));
 
@@ -78,5 +75,14 @@ describe("create account", () => {
 
     expect(await screen.findByRole("heading", { name: "Welcome, Asha" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Go to sign in" })).toHaveAttribute("href", "/login");
+
+    const createCall = fetchMock.mock.calls.find(([url, init]) => url === "/api/auth/signup" && init?.method === "POST");
+    const sent = JSON.parse(String(createCall?.[1]?.body));
+    expect(sent).toMatchObject({ accountType: "civilian", role: "resident", phone: "9876543210", email: "asha@example.com" });
+    expect(sent).not.toHaveProperty("confirmPassword");
+
+    // The code step sends the same body, because Supabase creates the unconfirmed account there.
+    const codeCall = fetchMock.mock.calls.find(([url]) => url === "/api/auth/signup/code");
+    expect(JSON.parse(String(codeCall?.[1]?.body))).toEqual(sent);
   });
 });

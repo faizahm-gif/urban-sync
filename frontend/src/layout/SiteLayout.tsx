@@ -1,5 +1,5 @@
 import { Link, Outlet } from "react-router";
-import { syncPlusPage } from "../app/navigation";
+import { footerLinks, syncPlusPage } from "../app/navigation";
 import { buttonClasses } from "../components/Button";
 import { AccountButton } from "../features/account/AccountButton";
 import { DesktopNav } from "./DesktopNav";
@@ -33,7 +33,14 @@ export function SiteLayout() {
       </main>
 
       <footer className="border-t border-molten-400/20 px-4 py-6 text-center text-sm text-ink-muted">
-        Urban Sync · Cutting urban dust through better waste recovery in Hyderabad
+        <nav aria-label="Footer" className="mb-3 flex justify-center gap-6">
+          {footerLinks.map((item) => (
+            <Link key={item.path} to={item.path} className="font-semibold hover:text-molten-300">
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <p>Urban Sync · Cutting urban dust through better waste recovery in Hyderabad</p>
       </footer>
     </div>
   );

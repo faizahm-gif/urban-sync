@@ -1,6 +1,13 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { safeNextPath } from "./RequireSignIn";
 import { fakeBackend, renderApp } from "../../test/render-app";
+
+async function signIn(user: ReturnType<typeof renderApp>["user"], username: string, password: string) {
+  await user.type(screen.getByLabelText("Username"), username);
+  await user.type(screen.getByLabelText("Password"), password);
+  await user.click(screen.getByRole("button", { name: "Sign in" }));
+}
 
 describe("sign in", () => {
   it("reaches the sign-in page from the header", async () => {
@@ -10,13 +17,11 @@ describe("sign in", () => {
     expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
   });
 
-  it("shows an error when the password is wrong", async () => {
-    fakeBackend({ "POST /api/auth/login": { status: 401, body: { message: "Invalid credentials" } } });
+  it("shows an error when the username or password is wrong", async () => {
+    fakeBackend({});
     const { user } = renderApp("/login");
-    await user.type(screen.getByLabelText("Email address"), "resident@example.com");
-    await user.type(screen.getByLabelText("Password"), "wrong");
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Email or password is incorrect.");
+    await signIn(user, "admin", "wrong");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Username or password is incorrect.");
   });
 
   it("shows and hides the password", async () => {
@@ -30,15 +35,32 @@ describe("sign in", () => {
     expect(password).toHaveAttribute("type", "password");
   });
 
-  it("signs in, opens the dashboard and offers sign out", async () => {
-    fakeBackend({
-      "POST /api/auth/login": { status: 200, body: { userId: "u1", email: "resident@example.com", role: "resident" } },
-    });
+  it("signs in as admin, opens the dashboard and offers sign out", async () => {
+    fakeBackend({});
     const { user } = renderApp("/login");
-    await user.type(screen.getByLabelText("Email address"), "resident@example.com");
-    await user.type(screen.getByLabelText("Password"), "correct");
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await signIn(user, "admin", "admin");
     expect(await screen.findByRole("heading", { level: 1, name: "Dust and recovery at a glance" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+  });
+
+  it("returns to the page that asked for sign-in", async () => {
+    fakeBackend({});
+    const { user } = renderApp("/login?next=%2Fsync-plus");
+    await signIn(user, "admin", "admin");
+    expect(await screen.findByRole("heading", { level: 1, name: /Sync\+/ })).toBeInTheDocument();
+  });
+
+  it("never sends the user to another site after sign-in", () => {
+    expect(safeNextPath("/report")).toBe("/report");
+    expect(safeNextPath("//evil.example")).toBe("/dashboard");
+    expect(safeNextPath("/\\evil.example")).toBe("/dashboard");
+    expect(safeNextPath("https://evil.example")).toBe("/dashboard");
+    expect(safeNextPath(null)).toBe("/dashboard");
+  });
+
+  it("links to password reset", async () => {
+    fakeBackend({});
+    renderApp("/login");
+    expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", "/reset-password");
   });
 });

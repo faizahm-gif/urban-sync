@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useId, useState, type ChangeEvent } from "react";
 import { buttonClasses } from "../../components/Button";
 import { classifyPhoto, wasteCategoryLabels, type ClassificationPreview, type Detection, type WasteCategory } from "./api";
-import { resizePhoto, type ResizedPhoto } from "./resize-photo";
+import { resizePhoto, type ResizedPhoto } from "../../lib/resize-photo";
 
 const percent = (confidence: number) => `${Math.round(confidence * 100)}%`;
 

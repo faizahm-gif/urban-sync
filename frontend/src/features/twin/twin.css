@@ -1,0 +1,46 @@
+/*
+ * Styles the 3D twin needs beyond Tailwind utilities. Scoped to .twin-root so the
+ * operations-console colours (AGENTS.md section 10) stay inside the twin and never
+ * reach the molten-sand website.
+ */
+.twin-root {
+  --color-primary: #2dd4bf;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  font-family: var(--font-sans);
+}
+
+.twin-root canvas {
+  touch-action: none;
+}
+
+.twin-root dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+/* Horizontal chip rows scroll by swipe on phones without a visible bar. */
+.twin-root .no-scrollbar {
+  scrollbar-width: none;
+}
+.twin-root .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Story mode: fills the current step's progress segment over its duration. */
+@keyframes story-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twin-root *,
+  .twin-root *::before,
+  .twin-root *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

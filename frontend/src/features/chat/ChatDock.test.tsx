@@ -1,9 +1,9 @@
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { fakeBackend, renderApp } from "../../test/render-app";
+import { fakeBackend, renderApp, residentUser, signedInAs } from "../../test/render-app";
 
 describe("dashboard chat dock", () => {
-  beforeEach(() => fakeBackend({ "POST /api/chat/messages": { status: 404, body: { message: "Not found" } } }));
+  beforeEach(() => fakeBackend({ ...signedInAs(residentUser), "POST /api/chat/messages": { status: 404, body: { message: "Not found" } } }));
 
   it("opens as a side panel, expands, and closes back to the tab", async () => {
     const { user } = renderApp("/dashboard");
@@ -33,6 +33,7 @@ describe("dashboard chat dock", () => {
 
   it("shows the chatbot service's reply when it answers", async () => {
     fakeBackend({
+      ...signedInAs(residentUser),
       "POST /api/chat/messages": { status: 200, body: { conversationId: "c1", reply: "Your report INC-1 is assigned.", modelVersion: "qwen3" } },
     });
     const { user } = renderApp("/dashboard");

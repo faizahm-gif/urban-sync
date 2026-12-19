@@ -1,4 +1,7 @@
 import { Link } from "react-router";
+import { MAP_PATH } from "../../app/navigation";
+import { loginPathFor } from "../account/RequireSignIn";
+import { useWasteReports } from "./WasteReportsContext";
 import { wasteReportCategoryLabel, wasteReportStatusLabels, type WasteReport } from "./waste-report";
 
 type WasteReportsPanelProps = {
@@ -11,6 +14,7 @@ type WasteReportsPanelProps = {
 
 /** Map sidebar section: the Waste Reports layer switch and the session's reports. */
 export function WasteReportsPanel({ reports, isVisible, onToggle, selectedReportId, onSelect }: WasteReportsPanelProps) {
+  const { isSignedIn } = useWasteReports();
   return (
     <section aria-labelledby="waste-reports-title" className="mt-5 border-t border-molten-400/20 px-3 pt-4">
       <h2 id="waste-reports-title" className="px-2 font-display text-lg font-bold text-ink">
@@ -23,12 +27,19 @@ export function WasteReportsPanel({ reports, isVisible, onToggle, selectedReport
         </span>
         <span>
           <span className="block text-sm font-medium text-ink">Community waste reports</span>
-          <span className="block text-xs text-ink-muted">Reports submitted in this browser session. Select one for its details.</span>
+          <span className="block text-xs text-ink-muted">Your own reports, or every report if you review them. Select one for its details.</span>
         </span>
       </label>
 
       {isVisible &&
-        (reports.length === 0 ? (
+        (!isSignedIn ? (
+          <p className="mt-1 px-2 text-sm text-ink-muted">
+            Reports are private.{" "}
+            <Link to={loginPathFor(MAP_PATH)} className="font-semibold text-molten-300 underline hover:text-molten-400">
+              Sign in to see yours
+            </Link>
+          </p>
+        ) : reports.length === 0 ? (
           <p className="mt-1 px-2 text-sm text-ink-muted">
             No reports yet.{" "}
             <Link to="/report" className="font-semibold text-molten-300 underline hover:text-molten-400">

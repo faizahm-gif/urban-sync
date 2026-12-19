@@ -11,8 +11,8 @@ const valid: SignUpDetails = {
 };
 
 describe("sign-up rules", () => {
-  it("accepts complete resident details", () => {
-    expect(validateDetails("civilian", valid)).toEqual({});
+  it("accepts complete details", () => {
+    expect(validateDetails(valid)).toEqual({});
   });
 
   it("reads Indian mobile numbers with or without a prefix", () => {
@@ -23,16 +23,9 @@ describe("sign-up rules", () => {
   });
 
   it("rejects weak or mismatched passwords", () => {
-    const errors = validateDetails("civilian", { ...valid, password: "short", confirmPassword: "other" });
+    const errors = validateDetails({ ...valid, password: "short", confirmPassword: "other" });
     expect(errors.password).toBeDefined();
     expect(errors.confirmPassword).toBe("The passwords don't match.");
-  });
-
-  it("asks GHMC staff for an employee ID and partners for an organisation", () => {
-    expect(validateDetails("ghmc", valid).employeeId).toBeDefined();
-    expect(validateDetails("ghmc", { ...valid, employeeId: "GHMC-1042" })).toEqual({});
-    expect(validateDetails("partner", valid).organisation).toBeDefined();
-    expect(validateDetails("civilian", valid).organisation).toBeUndefined();
   });
 
   it("masks the email it shows", () => {

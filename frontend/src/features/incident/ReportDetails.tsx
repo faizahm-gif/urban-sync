@@ -1,5 +1,6 @@
+import { Link } from "react-router";
 import { formatTime } from "../map/air-quality";
-import { formatCoordinates, wasteReportCategoryLabel, wasteReportStatusLabels, type WasteReport } from "./waste-report";
+import { formatCoordinates, reportDetailPath, wasteReportCategoryLabel, wasteReportStatusLabels, type WasteReport } from "./waste-report";
 
 /** Map card for a selected waste report: what was reported, where, when, its photos and its status. */
 export function ReportDetails({ report, onClose }: { report: WasteReport; onClose: () => void }) {
@@ -13,6 +14,7 @@ export function ReportDetails({ report, onClose }: { report: WasteReport; onClos
         : "No location",
     ],
     ["Submitted", formatTime(report.createdAt)],
+    ...(report.latestRemark ? ([["Staff remark", report.latestRemark]] as [string, string][]) : []),
   ];
 
   return (
@@ -42,9 +44,7 @@ export function ReportDetails({ report, onClose }: { report: WasteReport; onClos
       <p className="mt-3 text-sm whitespace-pre-line text-ink">{report.description}</p>
 
       {report.photos.length > 0 && (
-        <p className="mt-3 text-xs text-ink-muted">
-          Photos attached: {report.photos.map((photo) => photo.name).join(", ")} (photos are not stored yet)
-        </p>
+        <p className="mt-3 text-xs text-ink-muted">Photos: {report.photos.map((photo) => photo.fileName).join(", ")}</p>
       )}
 
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
@@ -55,6 +55,10 @@ export function ReportDetails({ report, onClose }: { report: WasteReport; onClos
           </div>
         ))}
       </dl>
+
+      <Link to={reportDetailPath(report.incidentId)} className="mt-4 inline-block text-sm font-semibold text-molten-300 underline hover:text-molten-400">
+        Open the full report, photos and history
+      </Link>
     </section>
   );
 }

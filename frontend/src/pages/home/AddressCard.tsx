@@ -26,9 +26,9 @@ export function AddressCard() {
       <form onSubmit={handleSubmit} aria-labelledby="address-card-title" className="flex flex-col gap-4 p-6">
         <div>
           <h2 id="address-card-title" className="text-lg font-semibold text-molten-300">
-            Check your area
+            Know your area&apos;s AQI
           </h2>
-          <p className="mt-1 text-sm text-ink-muted">See reported debris and dust hotspots near you.</p>
+          <p className="mt-1 text-sm text-ink-muted">Enter an address to see live air quality and dust hotspots nearby.</p>
         </div>
         <TextField
           label="Address"

@@ -4,13 +4,12 @@ import { Button } from "../../components/Button";
 import { reverseGeocode } from "../map/places";
 import { LocationField } from "./LocationField";
 import { PhotoField } from "./PhotoField";
-import { useWasteReports } from "./WasteReportsContext";
+import { useWasteReports, type SavedWasteReport } from "./WasteReportsContext";
 import {
   validateWasteReport,
   wasteReportCategories,
   type ReportLocation,
   type ReportPhoto,
-  type WasteReport,
   type WasteReportCategory,
   type WasteReportErrors,
 } from "./waste-report";
@@ -20,7 +19,7 @@ const fieldClasses =
   "rounded-xl border border-molten-400/40 bg-molten-950/80 px-4 py-2.5 text-ink placeholder:text-ink-muted/50 focus:border-molten-300 focus:shadow-glow focus:outline-none";
 
 type WasteReportFormProps = {
-  onSubmitted: (report: WasteReport) => void;
+  onSubmitted: (saved: SavedWasteReport) => void;
   onCancel: () => void;
 };
 
@@ -58,6 +57,7 @@ export function WasteReportForm({ onSubmitted, onCancel }: WasteReportFormProps)
     setSubmitError(null);
     try {
       const saved = await addReport({ category, description: description.trim(), location, address: address ?? null, photos });
+      for (const photo of photos) URL.revokeObjectURL(photo.url);
       onSubmitted(saved);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "The report couldn't be saved. Try again.");

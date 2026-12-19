@@ -4,6 +4,8 @@ export type NavLink = {
   label: string;
   path: string;
   description: string;
+  /** Draws a permanent box around the link in the desktop nav bar. */
+  boxed?: boolean;
 };
 
 /** A dropdown in the header that holds related links. */
@@ -15,32 +17,49 @@ export type NavGroup = {
 
 export type NavItem = NavLink | NavGroup;
 
-const link = (label: string, path: string, description: string): NavLink => ({ kind: "link", label, path, description });
+const link = (label: string, path: string, description: string): NavLink => ({
+  kind: "link",
+  label,
+  path,
+  description,
+});
 
 export const MAP_PATH = "/map";
 
 /** Header navigation, in display order. Edit here to add or move a page. */
 export const navItems: NavItem[] = [
-  link("Dashboard", "/dashboard", "Track pollution inspections, reported dust incidents and monitoring records."),
-  link("Interactive map", MAP_PATH, "See reported dumping and a heatmap of the areas with the most dust."),
-  link("Report", "/report", "Report debris or dust with a photo and a location."),
+  link(
+    "Interactive map",
+    MAP_PATH,
+    "See reported dumping and a heatmap of the areas with the most dust.",
+  ),
+  link(
+    "Recycling",
+    "/recycling",
+    "Send construction waste to suitable recycling and recovery centres.",
+  ),
+  link(
+    "Recovery",
+    "/recovery",
+    "Follow recovered material from pickup to its final outcome.",
+  ),
+  link(
+    "Vision Model",
+    "/vision-model",
+    "How the AI suggests a waste category from a photo, checked by a person.",
+  ),
+  link(
+    "3D visuals",
+    "/twin",
+    "A 3D view of the study area with reports and dust-control equipment.",
+  ),
   {
-    kind: "group",
-    label: "Waste & recovery",
-    links: [
-      link("Vision model", "/vision-model", "How the AI suggests a waste category from a photo, checked by a person."),
-      link("Recycling", "/recycling", "Send construction waste to suitable recycling and recovery centres."),
-      link("Recovery", "/recovery", "Follow recovered material from pickup to its final outcome."),
-      link("3D visualisation", "/twin", "A 3D view of the study area with reports and dust-control equipment."),
-    ],
-  },
-  {
-    kind: "group",
-    label: "About",
-    links: [
-      link("About us", "/about", "Who we are and why Urban Sync exists."),
-      link("Contact us", "/contact", "Get in touch with the Urban Sync team."),
-    ],
+    ...link(
+      "Dashboard",
+      "/dashboard",
+      "Track pollution inspections, reported dust incidents and monitoring records.",
+    ),
+    boxed: true,
   },
 ];
 
@@ -51,5 +70,13 @@ export const syncPlusPage: NavLink = link(
   "Extra tools for teams that manage debris, dust and recovery across Hyderabad.",
 );
 
+/** About and Contact sit in the site footer, not the navigation bar. */
+export const footerLinks: NavLink[] = [
+  link("About us", "/about", "Who we are and why Urban Sync exists."),
+  link("Contact us", "/contact", "Get in touch with the Urban Sync team."),
+];
+
 /** Every link in the navigation, groups flattened. */
-export const allNavLinks: NavLink[] = navItems.flatMap((item) => (item.kind === "group" ? item.links : [item]));
+export const allNavLinks: NavLink[] = navItems.flatMap((item) =>
+  item.kind === "group" ? item.links : [item],
+);

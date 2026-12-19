@@ -7,6 +7,13 @@ import { AppRoutes } from "../app/AppRoutes";
 
 type FakeRoute = { status: number; body?: unknown };
 
+/** A signed-in resident and a signed-in coordinator, as GET /api/auth/me returns them. */
+export const residentUser = { userId: "u-resident", email: "asha@example.com", fullName: "Asha Rao", role: "resident", accountType: "civilian", isAdmin: false };
+export const coordinatorUser = { userId: "u-coord", email: "c@ghmc.gov.in", fullName: "Ravi Kumar", role: "coordinator", accountType: "ghmc", isAdmin: false };
+
+/** Routes that make the fake backend answer as if `user` were signed in. */
+export const signedInAs = (user: typeof residentUser): Record<string, FakeRoute> => ({ "GET /api/auth/me": { status: 200, body: user } });
+
 /** Replaces fetch with a fake backend keyed by "METHOD /path". Unknown routes answer 401. */
 export function fakeBackend(routes: Record<string, FakeRoute>) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {

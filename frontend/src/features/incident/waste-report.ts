@@ -51,20 +51,31 @@ export type ReportLocation = {
   accuracyMetres: number | null;
 };
 
-/** A photo chosen in the form: a local preview only, nothing is uploaded yet. */
-export type ReportPhoto = { name: string; url: string };
+/** A photo chosen in the form: the file to upload once the report is saved, and a local preview URL. */
+export type ReportPhoto = { name: string; url: string; file: File };
 
-/** A saved report. Photos come back as names only, because the photo bytes are not stored yet. */
+/** A saved report, as GET /api/incidents returns it. Photos are listed by id; links come with the detail. */
 export type WasteReport = {
   incidentId: string;
   reportId: string;
+  reporterId: string | null;
   category: WasteReportCategory;
   description: string;
   location: ReportLocation | null;
   address: string | null;
-  photos: { name: string }[];
+  photos: { mediaId: string; fileName: string }[];
   status: WasteReportStatus;
+  /** The remark staff gave with the latest status change, or null before the first one. */
+  latestRemark: string | null;
   createdAt: string;
+  updatedAt: string;
+};
+
+/** GET /api/incidents/:incidentId: history, signed photo links (10 minutes) and the moves this user may make. */
+export type WasteReportDetail = Omit<WasteReport, "photos"> & {
+  photos: { mediaId: string; fileName: string; url: string | null }[];
+  history: { fromStatus: WasteReportStatus; toStatus: WasteReportStatus; reason: string; changedAt: string }[];
+  allowedTransitions: WasteReportStatus[];
 };
 
 export type WasteReportDraft = {
@@ -97,6 +108,9 @@ export function photoProblem(file: File): string | null {
 
 /** "17.43750, 78.44830": latitude first, as people read coordinates. */
 export const formatCoordinates = ([longitude, latitude]: [number, number]) => `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+
+/** The report's own page, a stable link to one record (AGENTS.md section 10). */
+export const reportDetailPath = (incidentId: string) => `/reports/${incidentId}`;
 
 /** The map with this report's layer on and its details open. */
 export const reportOnMapPath = (reportId: string) => `${MAP_PATH}?${new URLSearchParams({ report: reportId })}`;

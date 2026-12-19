@@ -2,37 +2,21 @@ import { useId, useState, type FormEvent, type ReactNode, type RefObject } from 
 import { Link } from "react-router";
 import { buttonClasses } from "../../components/Button";
 import { AuthField, authLinkClasses } from "./AuthField";
-import {
-  BadgeIcon,
-  BuildingIcon,
-  CheckIcon,
-  DotIcon,
-  LockIcon,
-  MailIcon,
-  PhoneIcon,
-  PinIcon,
-  ShieldIcon,
-  UserIcon,
-} from "./login-icons";
+import { CheckIcon, DotIcon, LockIcon, MailIcon, PhoneIcon, PinIcon, ShieldIcon, UserIcon } from "./login-icons";
 import type { CreatedAccount } from "./signup-api";
 import {
-  accountTypeOption,
-  accountTypeOptions,
   languageOptions,
   maskEmail,
   normalisePhone,
   passwordChecks,
-  roleLabel,
   validateDetails,
-  type AccountType,
   type LanguageCode,
   type SignUpDetails,
-  type SignUpRole,
 } from "./signup-rules";
 
-type HeadingRef = RefObject<HTMLHeadingElement | null>;
+export type HeadingRef = RefObject<HTMLHeadingElement | null>;
 
-function StepHeading({ headingRef, title, children }: { headingRef: HeadingRef; title: string; children: ReactNode }) {
+export function StepHeading({ headingRef, title, children }: { headingRef: HeadingRef; title: string; children: ReactNode }) {
   return (
     <div className="mb-6">
       <h2 ref={headingRef} tabIndex={-1} className="text-molten font-display text-3xl font-bold tracking-tight focus:outline-none">
@@ -43,7 +27,7 @@ function StepHeading({ headingRef, title, children }: { headingRef: HeadingRef; 
   );
 }
 
-function ErrorBanner({ message }: { message: string | null }) {
+export function ErrorBanner({ message }: { message: string | null }) {
   if (!message) return null;
   return (
     <p role="alert" className="rounded-[10px] border border-danger/40 bg-molten-900/60 px-3 py-2 text-sm text-danger">
@@ -65,108 +49,23 @@ function StepActions({ onBack, backLabel = "Back", children }: { onBack?: () => 
   );
 }
 
-const choiceClasses =
-  "flex cursor-pointer items-start gap-3 rounded-[10px] border border-molten-400/30 bg-molten-950/60 p-4 transition has-checked:border-molten-300 has-checked:bg-molten-900/50 has-checked:shadow-glow has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-molten-300";
-
 // Step 1 -------------------------------------------------------------------------------------------
-
-type AccountTypeStepProps = {
-  headingRef: HeadingRef;
-  accountType: AccountType;
-  role: SignUpRole;
-  onAccountTypeChange: (accountType: AccountType) => void;
-  onRoleChange: (role: SignUpRole) => void;
-  onContinue: () => void;
-};
-
-export function AccountTypeStep({ headingRef, accountType, role, onAccountTypeChange, onRoleChange, onContinue }: AccountTypeStepProps) {
-  const roles = accountTypeOption(accountType).roles;
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    onContinue();
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <StepHeading headingRef={headingRef} title="Create your account">
-        Tell us who you are, so you see the right tools.
-      </StepHeading>
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-[13px] font-semibold text-ink-muted">I am a…</legend>
-        {accountTypeOptions.map((option) => (
-          <label key={option.accountType} className={choiceClasses}>
-            <input
-              type="radio"
-              name="accountType"
-              value={option.accountType}
-              checked={accountType === option.accountType}
-              onChange={() => onAccountTypeChange(option.accountType)}
-              className="mt-1 size-4 accent-molten-400"
-            />
-            <span>
-              <span className="block font-semibold text-ink">{option.label}</span>
-              <span className="block text-sm text-ink-muted">{option.description}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
-      {roles.length > 1 && (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-3 text-[13px] font-semibold text-ink-muted">Your role</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {roles.map((option) => (
-              <label key={option.role} className={`${choiceClasses} p-3`}>
-                <input
-                  type="radio"
-                  name="role"
-                  value={option.role}
-                  checked={role === option.role}
-                  onChange={() => onRoleChange(option.role)}
-                  className="mt-1 size-4 accent-molten-400"
-                />
-                <span>
-                  <span className="block text-sm font-semibold text-ink">{option.label}</span>
-                  <span className="block text-xs text-ink-muted">{option.description}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-          <p className="mt-1 flex items-start gap-2 text-xs text-ink-muted">
-            <ShieldIcon className="mt-0.5 size-4 shrink-0 text-molten-300" />A GHMC admin checks staff and partner accounts
-            before they can sign in.
-          </p>
-        </fieldset>
-      )}
-
-      <button type="submit" className={`${buttonClasses("primary")} w-full py-3`}>
-        Continue
-      </button>
-    </form>
-  );
-}
-
-// Step 2 -------------------------------------------------------------------------------------------
 
 type DetailsStepProps = {
   headingRef: HeadingRef;
-  accountType: AccountType;
   details: SignUpDetails;
   onChange: (details: SignUpDetails) => void;
   isSending: boolean;
   sendError: string | null;
-  onBack: () => void;
   onContinue: () => void;
 };
 
-export function DetailsStep({ headingRef, accountType, details, onChange, isSending, sendError, onBack, onContinue }: DetailsStepProps) {
+export function DetailsStep({ headingRef, details, onChange, isSending, sendError, onContinue }: DetailsStepProps) {
   const [showErrors, setShowErrors] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const languageId = useId();
   const checklistId = useId();
-  const errors = showErrors ? validateDetails(accountType, details) : {};
+  const errors = showErrors ? validateDetails(details) : {};
 
   function update<Key extends keyof SignUpDetails>(key: Key, value: SignUpDetails[Key]) {
     onChange({ ...details, [key]: value });
@@ -174,7 +73,7 @@ export function DetailsStep({ headingRef, accountType, details, onChange, isSend
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = validateDetails(accountType, details);
+    const found = validateDetails(details);
     setShowErrors(true);
     const firstInvalid = Object.keys(found)[0];
     if (firstInvalid) {
@@ -197,7 +96,7 @@ export function DetailsStep({ headingRef, accountType, details, onChange, isSend
 
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <StepHeading headingRef={headingRef} title="Your details">
+      <StepHeading headingRef={headingRef} title="Create your account">
         We use these to verify you and keep you updated on your reports.
       </StepHeading>
 
@@ -241,31 +140,6 @@ export function DetailsStep({ headingRef, accountType, details, onChange, isSend
         error={errors.phone}
       />
 
-      {accountType === "ghmc" && (
-        <AuthField
-          label="GHMC employee ID"
-          name="employeeId"
-          icon={<BadgeIcon />}
-          autoComplete="off"
-          placeholder="GHMC-12345"
-          hint="An admin matches this against GHMC records."
-          value={details.employeeId}
-          onChange={(event) => update("employeeId", event.target.value)}
-          error={errors.employeeId}
-        />
-      )}
-      {accountType === "partner" && (
-        <AuthField
-          label="Company or organisation"
-          name="organisation"
-          icon={<BuildingIcon />}
-          autoComplete="organization"
-          placeholder="Deccan Recyclers Pvt Ltd"
-          value={details.organisation}
-          onChange={(event) => update("organisation", event.target.value)}
-          error={errors.organisation}
-        />
-      )}
 
       <div className="grid gap-5 sm:grid-cols-2">
         <AuthField
@@ -335,8 +209,8 @@ export function DetailsStep({ headingRef, accountType, details, onChange, isSend
 
       <ErrorBanner message={sendError} />
 
-      <StepActions onBack={onBack}>
-        <button type="submit" disabled={isSending} className={`${buttonClasses("primary")} flex-1 py-3`}>
+      <StepActions>
+        <button type="submit" disabled={isSending} className={`${buttonClasses("primary")} w-full py-3`}>
           {isSending ? "Sending code…" : "Send verification code"}
         </button>
       </StepActions>
@@ -344,12 +218,12 @@ export function DetailsStep({ headingRef, accountType, details, onChange, isSend
   );
 }
 
-// Step 3 -------------------------------------------------------------------------------------------
+// Step 2 -------------------------------------------------------------------------------------------
 
 type VerifyStepProps = {
   headingRef: HeadingRef;
   email: string;
-  demoCode: string;
+  demoCode?: string;
   isChecking: boolean;
   checkError: string | null;
   isResending: boolean;
@@ -375,10 +249,12 @@ export function VerifyStep(props: VerifyStepProps) {
         minutes.
       </StepHeading>
 
-      <p className="rounded-[10px] border border-dashed border-molten-300/60 bg-molten-900/40 px-3 py-2 text-sm text-ink-muted">
-        <span className="font-semibold text-molten-300">Demo mode:</span> no email is sent yet. Your code is{" "}
-        <span className="font-mono font-semibold tracking-widest text-ink">{demoCode}</span>.
-      </p>
+      {demoCode && (
+        <p className="rounded-[10px] border border-dashed border-molten-300/60 bg-molten-900/40 px-3 py-2 text-sm text-ink-muted">
+          <span className="font-semibold text-molten-300">Demo mode:</span> no email is sent yet. Your code is{" "}
+          <span className="font-mono font-semibold tracking-widest text-ink">{demoCode}</span>.
+        </p>
+      )}
 
       <AuthField
         label="Verification code"
@@ -410,12 +286,10 @@ export function VerifyStep(props: VerifyStepProps) {
   );
 }
 
-// Step 4 -------------------------------------------------------------------------------------------
+// Step 3 -------------------------------------------------------------------------------------------
 
 type ReviewStepProps = {
   headingRef: HeadingRef;
-  accountType: AccountType;
-  role: SignUpRole;
   details: SignUpDetails;
   isCreating: boolean;
   createError: string | null;
@@ -423,20 +297,15 @@ type ReviewStepProps = {
   onCreate: () => void;
 };
 
-export function ReviewStep({ headingRef, accountType, role, details, isCreating, createError, onEdit, onCreate }: ReviewStepProps) {
+export function ReviewStep({ headingRef, details, isCreating, createError, onEdit, onCreate }: ReviewStepProps) {
   const [hasAgreed, setHasAgreed] = useState(false);
-  const option = accountTypeOption(accountType);
   const phone = normalisePhone(details.phone);
   const language = languageOptions.find((candidate) => candidate.languageCode === details.languageCode)?.label;
 
   const rows: [string, string][] = [
-    ["Account type", option.label],
-    ["Role", roleLabel(role)],
     ["Full name", details.fullName.trim()],
     ["Email", `${details.email.trim()} (verified)`],
     ["Mobile", phone ? `+91 ${phone.slice(0, 5)} ${phone.slice(5)}` : details.phone],
-    ...(accountType === "ghmc" ? [["Employee ID", details.employeeId.trim()] as [string, string]] : []),
-    ...(accountType === "partner" ? [["Organisation", details.organisation.trim()] as [string, string]] : []),
     ["Area or ward", details.area.trim() || "Not given"],
     ["Language", language ?? details.languageCode],
   ];
@@ -460,13 +329,6 @@ export function ReviewStep({ headingRef, accountType, role, details, isCreating,
           </div>
         ))}
       </dl>
-
-      {option.needsApproval && (
-        <p className="flex items-start gap-2 text-sm text-ink-muted">
-          <ShieldIcon className="mt-0.5 size-4 shrink-0 text-molten-300" />A GHMC admin will check your details. You can
-          sign in once they approve the account.
-        </p>
-      )}
 
       <label className="flex items-start gap-2 text-sm text-ink-muted">
         <input
@@ -515,8 +377,8 @@ export function DoneStep({ headingRef, account, fullName }: { headingRef: Headin
       </h2>
       <p className="text-ink-muted">
         {isActive
-          ? "Your resident account is ready. Sign in to report debris and follow the cleanup."
-          : `Your ${roleLabel(account.role).toLowerCase()} account is waiting for a GHMC admin to approve it. We'll email ${maskEmail(account.email)} when it's ready.`}
+          ? "Your account is ready. Sign in to report debris and follow the cleanup."
+          : `Your account is waiting for approval. You can sign in with ${maskEmail(account.email)} once it's approved.`}
       </p>
       <Link to={isActive ? "/login" : "/"} className={`${buttonClasses("primary")} w-full py-3`}>
         {isActive ? "Go to sign in" : "Back to home"}

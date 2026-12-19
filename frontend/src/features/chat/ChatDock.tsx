@@ -18,7 +18,7 @@ const panelWidth: Record<Exclude<DockView, "closed">, string> = {
   expanded: "w-full",
 };
 
-/** A chat tab on the right edge. It opens a side panel, which can expand to fill the page. */
+/** A floating "Ask Sync" button in the bottom-right corner. It opens a side panel, which can expand to fill the page. */
 export function ChatDock() {
   const [view, setView] = useState<DockView>("closed");
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
@@ -73,7 +73,7 @@ export function ChatDock() {
         type="button"
         onClick={() => setView("panel")}
         aria-label="Open Sync Assistant chat"
-        className="fixed top-1/2 right-0 z-30 flex -translate-y-1/2 items-center gap-2 rounded-l-2xl border border-r-0 border-molten-300/60 bg-molten-950/90 px-2.5 py-4 font-semibold text-molten-300 shadow-glow backdrop-blur-md transition hover:shadow-glow-strong [writing-mode:vertical-rl]"
+        className="fixed right-6 bottom-6 z-30 flex items-center gap-2 rounded-full border border-molten-300/60 bg-molten-950/90 px-4 py-3 font-semibold text-molten-300 shadow-glow backdrop-blur-md transition hover:shadow-glow-strong"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
           <path
