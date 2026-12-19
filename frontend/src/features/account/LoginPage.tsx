@@ -1,15 +1,15 @@
 import { useId, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { buttonClasses } from "../../components/Button";
 import { loginErrorMessage } from "./api";
 import { AuthField, authLinkClasses } from "./AuthField";
-import { GoogleIcon, LockIcon, MailIcon } from "./login-icons";
+import { GoogleIcon, LockIcon, UserIcon } from "./login-icons";
 import { LoginBrandPanel } from "./LoginBrandPanel";
+import { safeNextPath } from "./RequireSignIn";
 import { useLogin } from "./use-session";
 
 const SIGN_UP_PATH = "/signup";
-// There is no password reset yet, so password help goes to the contact page.
-const PASSWORD_HELP_PATH = "/contact";
+export const RESET_PASSWORD_PATH = "/reset-password";
 
 /** Sign-in page for residents, GHMC staff and partners: brand panel on the left, form on the right. */
 export function LoginPage() {
@@ -33,21 +33,31 @@ export function LoginPage() {
 
 function LoginForm() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const loginMutation = useLogin();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const ssoNoteId = useId();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    loginMutation.mutate({ email: email.trim(), password }, { onSuccess: () => navigate("/dashboard") });
+    loginMutation.mutate({ username: username.trim(), password }, { onSuccess: () => navigate(safeNextPath(searchParams.get("next")), { replace: true }) });
   }
 
   return (
     <div>
       <h2 className="text-molten font-display text-3xl font-bold tracking-tight">Welcome back</h2>
       <p className="mt-2 text-ink-muted">Sign in to your account to continue</p>
+      <p className="mt-3 rounded-[10px] border border-dashed border-molten-300/60 bg-molten-900/40 px-3 py-2 text-sm text-ink-muted">
+        <span className="font-semibold text-molten-300">Demo sign-in:</span> username <span className="font-mono text-ink">admin</span>, password{" "}
+        <span className="font-mono text-ink">admin</span>.
+      </p>
+      {searchParams.get("passwordChanged") && (
+        <p role="status" className="mt-4 rounded-[10px] border border-molten-300/50 bg-molten-900/60 px-3 py-2 text-sm text-ink">
+          Password changed. Sign in with your new password.
+        </p>
+      )}
 
       <div className="mt-8">
         <GoogleButton describedBy={ssoNoteId} />
@@ -64,14 +74,14 @@ function LoginForm() {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <AuthField
-          label="Email address"
-          icon={<MailIcon />}
-          type="email"
-          autoComplete="email"
-          placeholder="you@example.com"
+          label="Username"
+          icon={<UserIcon />}
+          type="text"
+          autoComplete="username"
+          placeholder="admin"
           required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
         />
         <AuthField
           label="Password"
@@ -99,14 +109,14 @@ function LoginForm() {
             <input type="checkbox" name="remember" className="size-4 rounded accent-molten-400" />
             Remember me
           </label>
-          <Link to={PASSWORD_HELP_PATH} className={authLinkClasses}>
+          <Link to={RESET_PASSWORD_PATH} className={authLinkClasses}>
             Forgot password?
           </Link>
         </div>
 
         {loginMutation.isError && (
           <p role="alert" className="rounded-[10px] border border-danger/40 bg-molten-900/60 px-3 py-2 text-sm text-danger">
-            {loginErrorMessage(loginMutation.error)}
+            {loginErrorMessage()}
           </p>
         )}
 

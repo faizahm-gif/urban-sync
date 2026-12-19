@@ -31,6 +31,9 @@
   --color-aqi-very-unhealthy: #8f3f97;
   --color-aqi-hazardous: #7e0023;
 
+  /* Neutral white, for translucent borders and fills (bg-white/5) in the 3D twin. */
+  --color-white: #fff;
+
 
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
   --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;

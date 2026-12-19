@@ -2,8 +2,10 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { NavLink as RouterNavLink } from "react-router";
 import { navItems, type NavGroup } from "../app/navigation";
 
-const linkClasses = ({ isActive }: { isActive: boolean }) =>
-  `rounded-full px-3 py-2 text-sm font-medium transition hover:text-molten-300 ${isActive ? "text-molten-300" : "text-ink"}`;
+const linkClasses =
+  (boxed: boolean) =>
+  ({ isActive }: { isActive: boolean }) =>
+    `rounded-full px-3 py-2 text-sm font-medium transition hover:text-molten-300 ${isActive ? "text-molten-300" : "text-ink"} ${boxed ? "border border-molten-300/70 px-4" : ""}`;
 
 /** Header navigation for wide screens: plain links plus a dropdown per group. */
 export function DesktopNav() {
@@ -11,7 +13,11 @@ export function DesktopNav() {
     <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
       {navItems.map((item) =>
         item.kind === "link" ? (
-          <RouterNavLink key={item.path} to={item.path} className={linkClasses}>
+          <RouterNavLink
+            key={item.path}
+            to={item.path}
+            className={linkClasses(item.boxed ?? false)}
+          >
             {item.label}
           </RouterNavLink>
         ) : (
@@ -32,7 +38,11 @@ function NavDropdown({ group }: { group: NavGroup }) {
         </span>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="start" sideOffset={8} className="surface-molten z-50 min-w-52 p-2">
+        <DropdownMenu.Content
+          align="start"
+          sideOffset={8}
+          className="surface-molten z-50 min-w-52 p-2"
+        >
           {group.links.map((link) => (
             <DropdownMenu.Item key={link.path} asChild>
               <RouterNavLink

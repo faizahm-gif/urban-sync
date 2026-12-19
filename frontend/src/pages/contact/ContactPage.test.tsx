@@ -1,14 +1,13 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { fakeBackend, renderApp } from "../../test/render-app";
 
 describe("about and contact pages", () => {
   beforeEach(() => fakeBackend({}));
 
-  it("opens the about page from the navigation", async () => {
+  it("opens the about page from the footer", async () => {
     const { user } = renderApp();
-    await user.click(screen.getAllByRole("button", { name: /About/ })[0]);
-    await user.click(await screen.findByRole("menuitem", { name: "About us" }));
+    await user.click(within(screen.getByRole("contentinfo")).getByRole("link", { name: "About us" }));
     expect(screen.getByRole("heading", { level: 1, name: /Cutting Hyderabad's dust/ })).toBeInTheDocument();
   });
 

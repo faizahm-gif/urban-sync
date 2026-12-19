@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBackend, renderApp } from "../../test/render-app";
 
 // jsdom has no canvas or image decoding, so the browser-side resize is replaced.
-vi.mock("./resize-photo", () => ({
+vi.mock("../../lib/resize-photo", () => ({
   resizePhoto: async (file: File) => ({ blob: new Blob([file], { type: "image/jpeg" }), width: 1000, height: 800 }),
 }));
 

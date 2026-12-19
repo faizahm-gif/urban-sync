@@ -15,17 +15,19 @@ type RequestOptions = {
   method?: "GET" | "POST" | "PATCH";
   /** JSON is serialised; a Blob (such as a photo) is sent as-is with its own type. */
   body?: unknown;
+  /** Extra headers, such as a photo's file name. */
+  headers?: Record<string, string>;
 };
 
 /** Sends a request to the backend with the session cookie and returns the parsed JSON body. */
-export async function apiRequest<T>(path: string, { method = "GET", body }: RequestOptions = {}): Promise<T> {
+export async function apiRequest<T>(path: string, { method = "GET", body, headers }: RequestOptions = {}): Promise<T> {
   const isBlob = body instanceof Blob;
   let response: Response;
   try {
     response = await fetch(`${config.apiBaseUrl}${path}`, {
       method,
       credentials: "include",
-      headers: body === undefined ? undefined : { "Content-Type": isBlob ? body.type : "application/json" },
+      headers: body === undefined ? headers : { "Content-Type": isBlob ? body.type : "application/json", ...headers },
       body: body === undefined ? undefined : isBlob ? body : JSON.stringify(body),
     });
   } catch {

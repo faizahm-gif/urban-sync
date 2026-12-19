@@ -6,7 +6,7 @@ type PhotoFieldProps = {
   onChange: (photos: ReportPhoto[]) => void;
 };
 
-/** Optional JPG or PNG photos with previews. Each preview is a local object URL; nothing is uploaded. */
+/** Optional JPG or PNG photos with previews. Each preview is a local object URL; photos upload after the report saves. */
 export function PhotoField({ photos, onChange }: PhotoFieldProps) {
   const inputId = useId();
   const [problems, setProblems] = useState<string[]>([]);
@@ -20,7 +20,7 @@ export function PhotoField({ photos, onChange }: PhotoFieldProps) {
       const problem = photoProblem(file);
       if (problem) nextProblems.push(problem);
       else if (photos.length + added.length >= MAX_PHOTOS) nextProblems.push(`Only ${MAX_PHOTOS} photos can be attached.`);
-      else added.push({ name: file.name, url: URL.createObjectURL(file) });
+      else added.push({ name: file.name, url: URL.createObjectURL(file), file });
     }
     setProblems([...new Set(nextProblems)]);
     if (added.length > 0) onChange([...photos, ...added]);

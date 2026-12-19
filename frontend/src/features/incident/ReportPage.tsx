@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Button, buttonClasses } from "../../components/Button";
 import { WasteReportForm } from "./WasteReportForm";
-import { useWasteReports } from "./WasteReportsContext";
-import { formatCoordinates, reportOnMapPath, wasteReportCategoryLabel, wasteReportStatusLabels, type WasteReport } from "./waste-report";
+import { useWasteReports, type SavedWasteReport } from "./WasteReportsContext";
+import { formatCoordinates, reportDetailPath, reportOnMapPath, wasteReportCategoryLabel, wasteReportStatusLabels } from "./waste-report";
 
-type View = { kind: "card" } | { kind: "form" } | { kind: "submitted"; report: WasteReport };
+type View = { kind: "card" } | { kind: "form" } | ({ kind: "submitted" } & SavedWasteReport);
 
 /** Report tab: an invitation card, the reporting form, and a confirmation once a report is saved. */
 export function ReportPage() {
@@ -39,7 +39,7 @@ export function ReportPage() {
         )}
 
         {view.kind === "form" && (
-          <WasteReportForm onSubmitted={(report) => setView({ kind: "submitted", report })} onCancel={() => setView({ kind: "card" })} />
+          <WasteReportForm onSubmitted={(saved) => setView({ kind: "submitted", ...saved })} onCancel={() => setView({ kind: "card" })} />
         )}
 
         {view.kind === "submitted" && (
@@ -51,8 +51,17 @@ export function ReportPage() {
               Thank you. Your report <strong className="text-molten-300">{view.report.reportId}</strong> is now{" "}
               <strong>{wasteReportStatusLabels[view.report.status]}</strong> and shows on the interactive map.
             </p>
+            {view.failedPhotos > 0 && (
+              <p role="alert" className="text-sm text-danger">
+                {view.failedPhotos === 1 ? "1 photo didn't upload." : `${view.failedPhotos} photos didn't upload.`} The report itself is
+                saved.
+              </p>
+            )}
             <div className="flex flex-wrap gap-3">
-              <Link to={reportOnMapPath(view.report.reportId)} className={buttonClasses("primary")}>
+              <Link to={reportDetailPath(view.report.incidentId)} className={buttonClasses("primary")}>
+                Track this report
+              </Link>
+              <Link to={reportOnMapPath(view.report.reportId)} className={buttonClasses("ghost")}>
                 View on the map
               </Link>
               <Button variant="ghost" onClick={() => setView({ kind: "form" })}>
@@ -64,7 +73,8 @@ export function ReportPage() {
       </div>
 
       <p role="note" className="rounded-xl border border-molten-400/40 bg-molten-900/50 px-4 py-2 text-sm text-ink-muted">
-        Reports are saved to the Urban Sync database. Photos are not uploaded yet, so only their names are kept.
+        Your reports and photos are private to you and the GHMC staff who review them. You'll see each status change and
+        staff remark here.
       </p>
 
       {loadError && (
@@ -93,10 +103,14 @@ export function ReportPage() {
                   <p className="truncate text-xs text-ink-muted">
                     {report.address ?? (report.location ? formatCoordinates(report.location.coordinates) : "No location")}
                   </p>
+                  {report.latestRemark && <p className="mt-1 text-xs text-ink">Staff remark: {report.latestRemark}</p>}
                 </div>
                 <span className="text-xs font-semibold text-ink-muted">◷ {wasteReportStatusLabels[report.status]}</span>
+                <Link to={reportDetailPath(report.incidentId)} className="text-sm font-semibold text-molten-300 underline hover:text-molten-400">
+                  Details<span className="sr-only"> of {report.reportId}</span>
+                </Link>
                 <Link to={reportOnMapPath(report.reportId)} className="text-sm font-semibold text-molten-300 underline hover:text-molten-400">
-                  Map
+                  Map<span className="sr-only"> for {report.reportId}</span>
                 </Link>
               </li>
             ))}

@@ -1,95 +1,52 @@
-import { ApiError } from "../../lib/api-client";
-import { normalisePhone, type AccountType, type SignUpDetails, type SignUpRole } from "./signup-rules";
-
-/*
- * Front-end stand-in for account creation. The backend has no sign-up routes yet, so these functions
- * keep codes and accounts in memory for this browser tab only: nothing is sent, stored or emailed.
- * When the backend adds the routes, replace each body with an apiRequest call and add the routes to
- * AGENTS.md section 6.
- */
-
-const SIMULATED_DELAY_MS = 300;
-const CODE_LIFETIME_MS = 10 * 60_000;
-const MAX_CODE_ATTEMPTS = 5;
-
-type PendingCode = { code: string; expiresAt: number; attemptsLeft: number; verified: boolean };
-
-const pendingCodes = new Map<string, PendingCode>();
-const createdEmails = new Set<string>();
+import { ApiError, apiRequest } from "../../lib/api-client";
+import { normalisePhone, type SignUpDetails } from "./signup-rules";
 
 export type VerificationCodeSent = {
-  /** Shown on screen in demo mode because no email is sent. A real backend never returns the code. */
-  demoCode: string;
-  expiresAt: number;
-};
-
-export type NewAccountRequest = {
-  accountType: AccountType;
-  role: SignUpRole;
-  details: SignUpDetails;
+  expiresAt: string;
+  /** Only present while the server runs with AUTH_DEMO_CODES=true, because no email is sent yet. */
+  demoCode?: string;
 };
 
 export type CreatedAccount = {
   email: string;
-  role: SignUpRole;
   status: "active" | "pendingApproval";
 };
 
-function wait(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, SIMULATED_DELAY_MS));
-}
-
-function emailKey(email: string): string {
-  return email.trim().toLowerCase();
-}
-
-function randomCode(): string {
-  const [value] = crypto.getRandomValues(new Uint32Array(1));
-  return String(value % 1_000_000).padStart(6, "0");
-}
-
-export async function requestVerificationCode(email: string): Promise<VerificationCodeSent> {
-  await wait();
-  const key = emailKey(email);
-  if (createdEmails.has(key)) throw new ApiError(409, "An account with this email already exists. Sign in instead.");
-
-  const pending: PendingCode = {
-    code: randomCode(),
-    expiresAt: Date.now() + CODE_LIFETIME_MS,
-    attemptsLeft: MAX_CODE_ATTEMPTS,
-    verified: false,
+/**
+ * The body both the code step and the Review step send: the server checks it in full each time.
+ * Every sign-up is a resident account, so the account type and role are fixed here.
+ */
+function signUpBody(details: SignUpDetails) {
+  return {
+    accountType: "civilian",
+    role: "resident",
+    fullName: details.fullName.trim(),
+    email: details.email.trim(),
+    phone: normalisePhone(details.phone) ?? details.phone,
+    languageCode: details.languageCode,
+    area: details.area.trim(),
+    employeeId: "",
+    organisation: "",
+    password: details.password,
   };
-  pendingCodes.set(key, pending);
-  return { demoCode: pending.code, expiresAt: pending.expiresAt };
 }
 
-export async function verifyCode(email: string, code: string): Promise<void> {
-  await wait();
-  const pending = pendingCodes.get(emailKey(email));
-  if (!pending || pending.expiresAt < Date.now()) {
-    throw new ApiError(410, "This code has expired. Send a new one.");
-  }
-  if (pending.attemptsLeft <= 0) throw new ApiError(429, "Too many wrong codes. Send a new one.");
-  if (pending.code !== code.trim()) {
-    pending.attemptsLeft -= 1;
-    throw new ApiError(400, "That code isn't right. Check it and try again.");
-  }
-  pending.verified = true;
+/** Creates the unconfirmed account and emails a 6-digit code (shown on screen instead while AUTH_DEMO_CODES=true). */
+export function requestVerificationCode(details: SignUpDetails): Promise<VerificationCodeSent> {
+  return apiRequest<VerificationCodeSent>("/auth/signup/code", { method: "POST", body: signUpBody(details) });
 }
 
-export async function createAccount({ accountType, role, details }: NewAccountRequest): Promise<CreatedAccount> {
-  await wait();
-  const key = emailKey(details.email);
-  if (!pendingCodes.get(key)?.verified) throw new ApiError(403, "Verify your email address first.");
-  if (createdEmails.has(key)) throw new ApiError(409, "An account with this email already exists. Sign in instead.");
-  if (!normalisePhone(details.phone)) throw new ApiError(400, "Enter a 10-digit Indian mobile number.");
+export function verifyCode(email: string, code: string): Promise<void> {
+  return apiRequest<void>("/auth/signup/verify", { method: "POST", body: { email: email.trim(), code: code.trim() } });
+}
 
-  createdEmails.add(key);
-  pendingCodes.delete(key);
-  return { email: key, role, status: accountType === "civilian" ? "active" : "pendingApproval" };
+/** Review step: finishes the account once the email is confirmed. */
+export function createAccount(details: SignUpDetails): Promise<CreatedAccount> {
+  return apiRequest<CreatedAccount>("/auth/signup", { method: "POST", body: signUpBody(details) });
 }
 
 /** Turns a failed sign-up call into a message for the form. */
 export function signUpErrorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.status === 429) return "Too many attempts. Wait a minute and try again.";
   return error instanceof ApiError ? error.message : "Something went wrong. Try again.";
 }
