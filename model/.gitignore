@@ -1,4 +1,5 @@
 .venv/
 weights/
 runs/
+output/
 __pycache__/

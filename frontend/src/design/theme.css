@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "../components/glowing-edge-card.css";
+
+/*
+ * Molten-sand design tokens (frontend/design.md).
+ * The default Tailwind palette is cleared so only these colours exist:
+ * no blue, cyan, purple or green can slip into a component
+ * (except the AQI band colours below, on air-quality markers only).
+ */
+@theme {
+  --color-*: initial;
+  --color-molten-950: #0b0101; /* obsidian black */
+  --color-molten-900: #380101; /* deep burnt red */
+  --color-molten-700: #b13006; /* molten rust */
+  --color-molten-600: #d86106; /* burnt orange */
+  --color-molten-500: #ea7e05; /* fire orange */
+  --color-molten-400: #f69b09; /* amber */
+  --color-molten-300: #fab31f; /* golden yellow */
+  --color-ink: #fff4e2;
+  --color-ink-muted: #f2c58a;
+  --color-danger: #ff6b4a;
+
+  /*
+   * Standard US EPA AQI band colours, used only on air-quality markers and their legend so
+   * readers recognise the scale. They are the one exception to the molten-only palette.
+   */
+  --color-aqi-good: #00e400;
+  --color-aqi-moderate: #ffff00;
+  --color-aqi-sensitive: #ff7e00;
+  --color-aqi-unhealthy: #ff0000;
+  --color-aqi-very-unhealthy: #8f3f97;
+  --color-aqi-hazardous: #7e0023;
+
+
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+
+  --shadow-glow: 0 0 24px rgb(246 155 9 / 0.35), 0 0 2px rgb(250 179 31 / 0.6);
+  --shadow-glow-strong: 0 0 40px rgb(246 155 9 / 0.55), 0 0 4px rgb(250 179 31 / 0.9);
+
+  /* Entrance: fade in while rising a little. */
+  --animate-rise: rise 0.5s ease-out;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply min-h-screen bg-molten-950 font-sans text-ink antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, rgb(234 126 5 / 0.35), transparent 60%),
+      radial-gradient(50rem 30rem at 0% 110%, rgb(177 48 6 / 0.45), transparent 60%),
+      linear-gradient(180deg, var(--color-molten-950) 0%, var(--color-molten-900) 100%);
+    background-attachment: fixed;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-molten-300;
+  }
+}
+
+/* Panel with a dark ember fill and a glowing molten edge. */
+@utility surface-molten {
+  @apply rounded-2xl border border-molten-400/40 bg-molten-950/70 shadow-glow backdrop-blur-md;
+}
+
+/* Golden headline text that fades from burnt orange to golden yellow. */
+@utility text-molten {
+  @apply bg-linear-to-r from-molten-600 via-molten-400 to-molten-300 bg-clip-text text-transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

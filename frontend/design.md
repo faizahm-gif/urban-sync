@@ -1,7 +1,18 @@
 ### Website for the Project mentioned in AGENTS.md
-- Take website inspirations from @Web-designs folder, such as design, structure , components placements and designs and recreate then into my website
 - Build a skeletal website for my project 
-- The website should be in sky blue, sand color gradients; giving vibes of beach and water
+- The website should use a cinematic molten-sand gradient, like flowing golden-orange sand with an intense glowing edge (Dune poster look)
+- Colour palette, dark to bright:
+  - `#0B0101` Obsidian black
+  - `#380101` Deep burnt red
+  - `#B13006` Molten rust
+  - `#D86106` Burnt orange
+  - `#EA7E05` Fire orange
+  - `#F69B09` Amber
+  - `#FAB31F` Golden yellow
+- Blend these colours smoothly. Use deep reds and dark tones in shadowed areas, burnt orange in mid areas, and amber and golden yellow in highlighted areas
+- Add subtle glow on highlights (soft bloom, glowing edges) for a molten look
+- Avoid pastel colours, beige-heavy sand colours, blue, cyan, purple and green
+- Exception: the map's air-quality markers, heatmap and legend use the standard US EPA AQI band colours (`--color-aqi-*` in `src/design/theme.css`), so readers recognise the scale. Nowhere else.
 - Use the frontend tech stack mentioned in @AGENTS.md
 ### Some features to be added 
 - sign/ login button on top right corner 
