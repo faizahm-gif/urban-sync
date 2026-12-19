@@ -1,0 +1,28 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Model weights and datasets stay out of git (AGENTS.md section 9)
+weights/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+datasets/
+
+# Local design screenshots
+Web-designs/
+
+# Secrets
+.env
+.env.*
+!.env.example
+config/passwords.yaml
+
+# Editors and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
