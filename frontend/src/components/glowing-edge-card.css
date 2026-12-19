@@ -1,0 +1,123 @@
+/*
+ * GlowingEdgeCard (GlowingEdgeCard.tsx). Three layers sit behind the content:
+ * a molten mesh on the 1px border, a faint mesh tint inside the edge, and a soft glow.
+ * Each is masked to the side the pointer is on (--pointer-deg) and fades in as the
+ * pointer nears the edge (--pointer-d, 0 to 100). The component sets both variables.
+ */
+@layer components {
+  .glowing-edge-card {
+    --pointer-deg: 45deg;
+    --pointer-d: 0;
+    --glow-sens: 30;
+    --color-sens: calc(var(--glow-sens) + 20);
+    --card-bg: linear-gradient(
+      8deg,
+      color-mix(in srgb, var(--color-molten-950) 88%, transparent) 75%,
+      color-mix(in srgb, var(--color-molten-900) 88%, transparent) 75.5%
+    );
+    --glow: var(--color-molten-300);
+    --molten-mesh:
+      radial-gradient(at 80% 55%, var(--color-molten-400) 0px, transparent 50%),
+      radial-gradient(at 69% 34%, var(--color-molten-600) 0px, transparent 50%),
+      radial-gradient(at 8% 6%, var(--color-molten-300) 0px, transparent 50%),
+      radial-gradient(at 41% 38%, var(--color-molten-700) 0px, transparent 50%),
+      radial-gradient(at 86% 85%, var(--color-molten-300) 0px, transparent 50%),
+      radial-gradient(at 82% 18%, var(--color-molten-500) 0px, transparent 50%),
+      radial-gradient(at 51% 4%, var(--color-molten-400) 0px, transparent 50%),
+      linear-gradient(var(--color-molten-600) 0 100%);
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1.5rem;
+  }
+
+  .glowing-edge-card__mesh-border,
+  .glowing-edge-card__mesh-fill,
+  .glowing-edge-card__glow {
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity 0.25s ease-out;
+  }
+
+  /* The mesh, cut to the 1px border ring and then to the side facing the pointer. */
+  .glowing-edge-card__mesh-border {
+    inset: 0;
+    z-index: -1;
+    border: 1px solid transparent;
+    background: var(--molten-mesh);
+    background-origin: border-box;
+    mask-image:
+      conic-gradient(from var(--pointer-deg) at center, black 25%, transparent 40%, transparent 60%, black 75%),
+      linear-gradient(black 0 0),
+      linear-gradient(black 0 0);
+    mask-clip: border-box, padding-box, border-box;
+    mask-composite: intersect, exclude, add;
+    opacity: calc((var(--pointer-d) - var(--color-sens)) / (100 - var(--color-sens)));
+  }
+
+  .glowing-edge-card__mesh-fill {
+    inset: 0;
+    z-index: -1;
+    background: var(--molten-mesh);
+    mask-image:
+      linear-gradient(to bottom, black, black),
+      radial-gradient(ellipse at 50% 50%, black 40%, transparent 65%),
+      radial-gradient(ellipse at 66% 66%, black 5%, transparent 40%),
+      radial-gradient(ellipse at 33% 33%, black 5%, transparent 40%),
+      radial-gradient(ellipse at 66% 33%, black 5%, transparent 40%),
+      radial-gradient(ellipse at 33% 66%, black 5%, transparent 40%),
+      conic-gradient(from var(--pointer-deg) at center, transparent 5%, black 15%, black 85%, transparent 95%);
+    mask-composite: subtract, add, add, add, add, add, add;
+    mix-blend-mode: soft-light;
+    opacity: calc((var(--pointer-d) - var(--color-sens)) / (100 - var(--color-sens)));
+  }
+
+  .glowing-edge-card__glow {
+    inset: -40px;
+    z-index: 1;
+    mask-image: conic-gradient(from var(--pointer-deg) at center, black 2.5%, transparent 10%, transparent 90%, black 97.5%);
+    mix-blend-mode: plus-lighter;
+    opacity: calc((var(--pointer-d) - var(--glow-sens)) / (100 - var(--glow-sens)));
+  }
+
+  .glowing-edge-card__glow::before {
+    content: "";
+    position: absolute;
+    inset: 40px;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1px var(--glow),
+      inset 0 0 1px 0 color-mix(in srgb, var(--glow) 60%, transparent),
+      inset 0 0 3px 0 color-mix(in srgb, var(--glow) 50%, transparent),
+      inset 0 0 6px 0 color-mix(in srgb, var(--glow) 40%, transparent),
+      inset 0 0 15px 0 color-mix(in srgb, var(--glow) 30%, transparent),
+      inset 0 0 25px 2px color-mix(in srgb, var(--glow) 20%, transparent),
+      inset 0 0 50px 2px color-mix(in srgb, var(--glow) 10%, transparent),
+      0 0 1px 0 color-mix(in srgb, var(--glow) 60%, transparent),
+      0 0 3px 0 color-mix(in srgb, var(--glow) 50%, transparent),
+      0 0 6px 0 color-mix(in srgb, var(--glow) 40%, transparent),
+      0 0 15px 0 color-mix(in srgb, var(--glow) 30%, transparent),
+      0 0 25px 2px color-mix(in srgb, var(--glow) 20%, transparent),
+      0 0 50px 2px color-mix(in srgb, var(--glow) 10%, transparent);
+  }
+
+  .glowing-edge-card__content {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    border: 1px solid color-mix(in srgb, var(--color-molten-400) 30%, transparent);
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Without a pointer on it (and outside the intro sweep) the edge rests unlit. */
+  .glowing-edge-card:not(:hover):not(.animating) :is(.glowing-edge-card__mesh-border, .glowing-edge-card__mesh-fill, .glowing-edge-card__glow) {
+    opacity: 0;
+    transition: opacity 0.75s ease-in-out;
+  }
+}
