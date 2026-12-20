@@ -1,0 +1,6 @@
+class: StatusChange
+fields:
+  fromStatus: IncidentStatus
+  toStatus: IncidentStatus
+  reason: String
+  changedAt: DateTime

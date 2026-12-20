@@ -1,0 +1,1 @@
+import{c as e}from"./index-DfaBEaD3.js";function t(t){return e(`browser`,t)}export{t as init};

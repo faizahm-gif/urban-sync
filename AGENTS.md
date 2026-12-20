@@ -69,7 +69,7 @@ Urban Sync is a web platform for Hyderabad that reduces dust and pollution throu
 
 | In the brief | Read as |
 |---|---|
-| RBAC for civilian and GHMC employee, and also 7 roles | Three account types. Civilian: resident. GHMC: coordinator, site manager, field operator, analyst. Partner: contractor, recycler. Admin is an `isAdmin` flag on a GHMC account, because none of the 7 roles manages users. |
+| RBAC for civilian and GHMC employee, and also 7 roles | Three account types. Civilian: resident. GHMC: sanitary inspector, coordinator, site manager, field operator, analyst. Partner: contractor, recycler. Admin is an `isAdmin` flag on a GHMC account, because none of the roles manages users. Civilian accounts are active at once; GHMC and partner accounts wait for an admin to approve them. The permission table is `can` in `backend/src/account/roles.ts`. |
 | Image detection, waste classification | A detector finds waste objects in the photo. The photo's suggested category comes from those detections (section 8). |
 | Material recovery (filtration system) | Processing steps recorded at a recovery facility (screening, magnetic separation), plus filtration units in the equipment catalogue. |
 | Connection to dust-control equipment, no IoT device | Equipment is a record and a 3D model. A person switches it on or off in the app; the 3D twin animates it. No command reaches a real machine. |
@@ -131,6 +131,7 @@ frontend/   React app: src/features/<feature>/, src/design/, src/lib/
 backend/    Express API: src/<feature>/ holds routes, service, Mongoose model; src/scripts/ holds seed, reset, simulator
 shared/     TypeScript types, enums and Zod schemas used by frontend and backend
 model/      Python: detector scripts (infer.py) and the FastAPI service (app/classify, app/chat, app/speech, eval/)
+mobile/     Android and iOS app: a Flutter WebView shell that loads the deployed React app (mobile/urban_sync/AGENTS.md)
 docs/       decisions, demo walkthrough
 ```
 
@@ -166,7 +167,7 @@ Use these exact names. To add or rename one, change it here in the same pull req
 
 | Enum | Values |
 |---|---|
-| `UserRole` | `resident`, `coordinator`, `siteManager`, `fieldOperator`, `analyst`, `contractor`, `recycler`. Admin is a separate `isAdmin` flag on a GHMC account. |
+| `UserRole` | `resident`, `sanitaryInspector`, `coordinator`, `siteManager`, `fieldOperator`, `analyst`, `contractor`, `recycler`. Admin is a separate `isAdmin` flag on a GHMC account. |
 | `IncidentStatus` | `submitted`, `triaged`, `underReview`, `assigned`, `actionInProgress`, `resolved`, `rejected`, `duplicate`, `closed` |
 | `TaskStatus` | `proposed`, `approved`, `assigned`, `accepted`, `inProgress`, `blocked`, `completed`, `verified`, `cancelled` |
 | `BatchState` | `draft`, `submitted`, `verified`, `listed`, `matched`, `accepted`, `collectionScheduled`, `inTransit`, `received`, `processing`, `processed`, `outcomeRecorded`, `closed` |
@@ -189,7 +190,7 @@ All routes start with `/api`. Request and response bodies are the Zod schemas in
 
 | Feature | Routes |
 |---|---|
-| `account` | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `GET /users`, `PATCH /users/:userId/role` |
+| `account` | `POST /auth/signup/code` (`{email}`; returns `demoCode` only while `AUTH_DEMO_CODES=true`), `POST /auth/signup/verify` (`{email, code}`), `POST /auth/signup`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `GET /users` (`?status=pendingApproval`), `POST /users/:userId/approval` (`{decision: approved \| rejected, reason}`), `PATCH /users/:userId/role` |
 | `media` | `POST /media` (multipart upload), `GET /media/:mediaId/url` |
 | `incident` | `POST /incidents`, `GET /incidents`, `GET /incidents/:incidentId`, `POST /incidents/:incidentId/status`, `POST /incidents/:incidentId/media` |
 | `classification` | `POST /classifications`, `GET /classifications?pendingReview=true`, `POST /classifications/:classificationId/review`, `POST /classifications/preview` (body: the image bytes as JPEG, PNG or WebP, at most 10 MB; runs the detector and stores nothing; used by the Vision model page) |
@@ -234,7 +235,7 @@ Gnani can resend a webhook, so deduplicate on its `conversation_id`.
 
 ### Environment variables
 
-`MONGODB_URI`, `JWT_SECRET`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `CORS_ORIGIN`, `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`, `OLLAMA_URL`, `CHAT_MODEL`, `DETECTOR_WEIGHTS`, `CONFIDENCE_THRESHOLD`, `GNANI_SPEECH_API_KEY` (header `X-API-Key-ID`, host `api.vachana.ai`), `GNANI_PLATFORM_API_KEY` (header `x-api-key`, host `api.inya.ai`), `GNANI_WEBHOOK_SECRET`, `WAQI_TOKEN` (World Air Quality Index API, backend only), `PORT`
+`MONGODB_URI`, `JWT_SECRET` (at least 32 characters), `AUTH_DEMO_CODES` (`true` shows the sign-up code on screen because no email is sent; never in production), `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `CORS_ORIGIN`, `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`, `OLLAMA_URL`, `CHAT_MODEL`, `DETECTOR_WEIGHTS`, `CONFIDENCE_THRESHOLD`, `GNANI_SPEECH_API_KEY` (header `X-API-Key-ID`, host `api.vachana.ai`), `GNANI_PLATFORM_API_KEY` (header `x-api-key`, host `api.inya.ai`), `GNANI_WEBHOOK_SECRET`, `WAQI_TOKEN` (World Air Quality Index API, backend only), `PORT`
 
 Every variable appears in `.env.example` with a placeholder value. Real values stay out of git.
 
