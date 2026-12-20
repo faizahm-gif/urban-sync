@@ -1,0 +1,10 @@
+enum: WasteCategory
+values:
+  - concreteRubble
+  - brickCeramic
+  - metal
+  - wood
+  - plastic
+  - mixedCd
+  - eWaste
+  - unknown

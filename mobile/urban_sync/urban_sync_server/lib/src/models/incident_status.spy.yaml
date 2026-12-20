@@ -1,0 +1,11 @@
+enum: IncidentStatus
+values:
+  - submitted
+  - triaged
+  - underReview
+  - assigned
+  - actionInProgress
+  - resolved
+  - rejected
+  - duplicate
+  - closed

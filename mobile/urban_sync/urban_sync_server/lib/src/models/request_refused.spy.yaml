@@ -1,0 +1,3 @@
+exception: RequestRefused
+fields:
+  message: String
