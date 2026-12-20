@@ -1,0 +1,5 @@
+class: AnalyticsSummary
+fields:
+  totalReports: int
+  byStatus: List<StatusCount>
+  isDemoData: bool

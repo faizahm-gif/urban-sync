@@ -1,0 +1,10 @@
+class: Facility
+fields:
+  facilityId: int
+  name: String
+  type: String # cdProcessor, metalRecycler, woodRecovery, eWaste, transporter, dustControl
+  acceptedCategories: List<WasteCategory>
+  verified: bool
+  latitude: double
+  longitude: double
+  dataSource: String

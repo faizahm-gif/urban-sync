@@ -1,0 +1,9 @@
+class: StationReading
+fields:
+  stationId: int
+  stationName: String
+  metric: Metric
+  value: double
+  unit: String
+  observedAt: DateTime
+  dataSource: String # always "simulated" in the static build

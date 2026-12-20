@@ -1,0 +1,4 @@
+enum: Metric
+values:
+  - pm25
+  - pm10
