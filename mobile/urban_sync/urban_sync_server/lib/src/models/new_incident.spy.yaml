@@ -1,0 +1,7 @@
+class: NewIncident
+fields:
+  category: String
+  description: String
+  address: String?
+  latitude: double
+  longitude: double

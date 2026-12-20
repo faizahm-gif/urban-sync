@@ -1,0 +1,4 @@
+class: StatusCount
+fields:
+  status: IncidentStatus
+  count: int

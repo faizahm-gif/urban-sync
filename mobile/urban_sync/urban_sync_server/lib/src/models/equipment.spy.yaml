@@ -1,0 +1,9 @@
+class: Equipment
+fields:
+  equipmentId: int
+  name: String
+  kind: String # sprinkler, misting, wheelWash, ...
+  state: String # off, on or outOfService, as in AGENTS.md section 6 (Serverpod reserves the word "on" as an enum value)
+  latitude: double
+  longitude: double
+  dataSource: String

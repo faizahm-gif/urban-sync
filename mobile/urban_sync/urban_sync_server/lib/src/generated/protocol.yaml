@@ -1,0 +1,14 @@
+incident:
+  - list:
+  - create:
+  - get:
+  - changeStatus:
+facility:
+  - list:
+equipment:
+  - list:
+  - setState:
+airQuality:
+  - readings:
+analytics:
+  - summary:

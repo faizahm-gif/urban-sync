@@ -1,0 +1,13 @@
+class: Incident
+fields:
+  incidentId: int
+  reportId: String
+  category: String # a waste category id from the web app (construction, household, plastic, eWaste, industrial, biomedical, roadsideDumping, other)
+  description: String
+  address: String?
+  status: IncidentStatus
+  latitude: double
+  longitude: double
+  dataSource: String # "simulated" for seed data, "reported" for reports made in the app
+  reportedAt: DateTime
+  history: List<StatusChange>
