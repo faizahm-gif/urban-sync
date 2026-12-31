@@ -6,6 +6,8 @@ Residents and GHMC staff report debris with a photo. An AI model suggests a wast
 
 There is no IoT hardware. Equipment exists only as records and 3D models, and any reading that does not come from a live source is labelled `simulated`.
 
+**Live demo:** https://urban-sync-demo.serverpod.space/
+
 ## Features
 
 | Area | What it does |
